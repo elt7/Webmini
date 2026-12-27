@@ -1,14 +1,23 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/activity_main_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".MainActivity">
 
-    <WebView
-        android:id="@+id/activity_main_webview"
+    <com.webmini.app.WebViewSwipeRefreshLayout
+        android:id="@+id/activity_main_swipe_refresh"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:contentDescription="@string/pull_to_refresh">
+
+        <WebView
+            android:id="@+id/activity_main_webview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+    </com.webmini.app.WebViewSwipeRefreshLayout>
 
     <!-- Loading overlay — spinning logo with fade in/out.
          Background matches the page (see status_bar_bg in values*/colors.xml).
@@ -65,7 +74,7 @@
             android:src="@drawable/logo_black"
             android:adjustViewBounds="true"
             android:scaleType="fitCenter"
-            android:contentDescription="loading" />
+            android:contentDescription="@string/content_description_loading" />
 
     </FrameLayout>
 

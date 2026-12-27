@@ -24,10 +24,10 @@ internal fun Activity.shareText(text: String?, url: String?) {
             putExtra(Intent.EXTRA_TEXT, message)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        startActivity(Intent.createChooser(send, "Share"))
+        startActivity(Intent.createChooser(send, getString(R.string.share_chooser)))
     } catch (e: Exception) {
         Log.e(TAG, "shareText failed", e)
-        Toast.makeText(this, "Share failed", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.share_failed), Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -60,15 +60,15 @@ internal fun Activity.shareFile(title: String?, dataUrl: String?, fileName: Stri
                         if (!title.isNullOrEmpty()) putExtra(Intent.EXTRA_TEXT, title)
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
-                    startActivity(Intent.createChooser(send, "Share"))
+                    startActivity(Intent.createChooser(send, getString(R.string.share_chooser)))
                 } catch (e: Exception) {
                     Log.e(TAG, "shareFile intent failed", e)
-                    longToast("Share failed: ${e.message}")
+                    longToast(getString(R.string.share_failed_reason, e.message ?: ""))
                 }
             }
         } catch (e: Exception) {
             Log.e(TAG, "shareFile failed", e)
-            runOnUiThread { longToast("Share failed: ${e.message}") }
+            runOnUiThread { longToast(getString(R.string.share_failed_reason, e.message ?: "")) }
         }
     }.start()
 }

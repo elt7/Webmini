@@ -20,7 +20,7 @@ import kotlin.concurrent.thread
  * it in-app (PackageInstaller and FileProvider installs crash on some Huawei
  * and Xiaomi devices).
  *
- * Releases page: https://github.com/MrHuaweiFan/Webmini/releases
+ * Releases page: https://github.com/elt7/Webmini/releases
  */
 object UpdateChecker {
 
@@ -83,17 +83,23 @@ object UpdateChecker {
         }
     }
 
-    /** The direct `app-release.apk` link if the release has one, otherwise the release page. */
+    /**
+     * The direct APK link if the release has one (`webmini-v*.apk` from this
+     * fork's CI, or the legacy `app-release.apk`), otherwise the release page.
+     */
     private fun downloadUrl(release: JSONObject): String {
         val page = release.optString("html_url", "")
         val assets = release.optJSONArray("assets") ?: return page
+        var fallbackApk: String? = null
         for (i in 0 until assets.length()) {
             val asset = assets.optJSONObject(i) ?: continue
-            if (asset.optString("name", "") != APK_ASSET) continue
+            val name = asset.optString("name", "")
             val url = asset.optString("browser_download_url", "")
-            if (url.isNotEmpty()) return url
+            if (url.isEmpty()) continue
+            if (name.startsWith("webmini-v") && name.endsWith(".apk")) return url
+            if (name == APK_ASSET) fallbackApk = url
         }
-        return page
+        return fallbackApk ?: page
     }
 
     /**

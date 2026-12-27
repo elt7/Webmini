@@ -4,6 +4,21 @@
     <string name="settings_title">Webmini Settings</string>
     <!-- Label of the text-selection and share-menu entries (ShareRelayActivity filters) -->
     <string name="ask_webmini">Ask Webmini</string>
+    <string name="send_to_webmini">Send to Webmini</string>
+
+    <!-- Settings screen chrome -->
+    <string name="settings_header">Settings</string>
+    <string name="settings_google_signin_title">Google sign-in</string>
+    <string name="settings_google_signin_body">If Google refuses to sign in on the first try, alternate between entering your full Gmail address (example@gmail.com) and just the username (example) a few times. Google checks whether the address is a real Gmail account, and after a couple of attempts it usually lets you through.</string>
+    <string name="settings_section_webview">WebView</string>
+    <string name="settings_section_interface">Interface</string>
+    <string name="settings_section_updates">Updates</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_package">Package</string>
+    <string name="settings_apply_restart">Apply &amp; restart app</string>
+    <string name="content_description_info">info</string>
+    <string name="content_description_loading">loading</string>
 
     <!-- Digital assistant -->
     <string name="assistant_section">Assistant</string>
@@ -21,8 +36,16 @@
     <string name="refresh">Refresh</string>
     <string name="download">Download</string>
     <string name="unsupported">Unsupported</string>
+    <string name="ok">OK</string>
+    <string name="webview_tab_installed">Installed</string>
+    <string name="webview_tab_downloader">Downloader</string>
+    <string name="webview_source_system">Android System WebView</string>
+    <string name="webview_source_play">Google Play Store</string>
+    <string name="webview_source_thorium">Thorium WebView</string>
+    <string name="webview_source_mulch">Mulch WebView</string>
     <string name="webview_optimize_title">Optimize WebView performance</string>
     <string name="webview_optimize_summary">Force-enable ignore-gpu-blocklist and WebViewSurfaceControl on the chosen WebView</string>
+    <string name="webview_switch_failed">Failed to switch WebView: %1$s</string>
 
     <!-- Loading screen progress bar (Settings → Interface) -->
     <string name="loading_progress_title">Show page loading progress</string>
@@ -47,12 +70,69 @@
     <!-- Image actions bottom sheet -->
     <string name="image_actions_title">Image</string>
     <string name="action_share_image">Share image</string>
+    <string name="action_share_image_summary">Send via other apps</string>
     <string name="action_download_image">Download image</string>
+    <string name="action_download_image_summary">Save to Download folder</string>
+    <string name="action_share">Share</string>
+    <string name="image_loading_share">Loading image to share…</string>
+    <string name="image_downloading">Downloading image…</string>
 
     <!-- Update checker -->
     <string name="check_for_updates">Check for updates</string>
     <string name="check_for_updates_summary">Check GitHub for a newer version of the app</string>
     <string name="update_checking">Checking for updates…</string>
     <string name="update_up_to_date">You\'re on the latest version</string>
+    <string name="update_up_to_date_version">You\'re on the latest version (v%1$s)</string>
     <string name="update_available">Update available: v%1$s</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_available_message">Version %1$s is available. Open the download page in your browser?</string>
+    <string name="update_check_failed">Check failed: %1$s</string>
+    <string name="update_no_releases">No releases found</string>
+    <string name="action_open">Open</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Downloads -->
+    <string name="download_starting">Downloading…</string>
+    <string name="download_starting_named">Downloading %1$s…</string>
+    <string name="download_starting_colon">Downloading: %1$s</string>
+    <string name="download_saved">Saved to Download/%1$s</string>
+    <string name="download_failed">Download failed: %1$s</string>
+    <string name="download_failed_http">Download failed: HTTP %1$d</string>
+    <string name="download_failed_html">Download failed: the server returned a web page (link may have expired)</string>
+    <string name="download_incomplete">Download did not complete. Hold down on the image to open the share &amp; download menu.</string>
+    <string name="download_cant_direct">Can\'t download directly. Hold down on the image to open the share &amp; download menu.</string>
+    <string name="download_cancelled_permission">Download cancelled — storage permission was denied</string>
+
+    <!-- Image / share failures -->
+    <string name="failed_with_reason">Failed: %1$s</string>
+    <string name="failed_page_not_ready">Failed: page not ready</string>
+    <string name="failed_http">Failed: HTTP %1$d</string>
+    <string name="failed_html">Failed: the server returned a web page</string>
+    <string name="share_failed">Share failed</string>
+    <string name="share_failed_reason">Share failed: %1$s</string>
+    <string name="share_chooser">Share</string>
+
+    <!-- Print -->
+    <string name="print_no_service">This device has no print service</string>
+    <string name="print_cant_open">Can\'t open the print dialog: %1$s</string>
+
+    <!-- Browser / clipboard / share-in -->
+    <string name="no_browser">No browser available</string>
+    <string name="text_copied_paste">Text copied — paste it into %1$s</string>
+    <string name="share_cannot_read">Cannot read the shared file</string>
+    <string name="share_failed_process">Failed to process file: %1$s</string>
+    <string name="share_wait_attach">Please wait — the file will attach automatically</string>
+    <string name="share_attach_failed">Couldn\'t attach automatically — tap + and choose Files</string>
+    <string name="share_tap_attach">Tap + then Files to attach: %1$s</string>
+    <string name="share_open_failed">Couldn\'t open the share in %1$s</string>
+    <string name="select_file">Select file</string>
+
+    <!-- Offline dialog -->
+    <string name="offline_title">Connection problem</string>
+    <string name="offline_message">Couldn\'t load %1$s. Check your internet connection and try again.</string>
+    <string name="retry">Retry</string>
+    <string name="close_app">Close app</string>
+
+    <!-- Pull to refresh -->
+    <string name="pull_to_refresh">Refresh page</string>
 </resources>

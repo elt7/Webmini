@@ -668,12 +668,38 @@
         L.n += muts.length;
         L.lastMut = Date.now();
       });
+      /* childList only: Gemini streams tokens as characterData / attribute
+       * churn. Watching those document-wide fired this callback on every
+       * streamed node. Structure changes (new message rows) still update
+       * lastMut for the share-pipeline idle check. */
       mo.observe(document, {
         childList: true,
         subtree: true,
-        attributes: true,
-        characterData: true,
       });
+    }
+  } catch (e) {}
+  /* 7. inner-scroll reporter for pull-to-refresh. Gemini's chat lives in an
+   * overflow container, so WebView.scrollY stays 0 while the conversation is
+   * scrolled. Capture-phase scroll events tell the app whether any scroller
+   * under the finger is away from the top. */
+  try {
+    if (!window.__webminiScrollHook) {
+      window.__webminiScrollHook = true;
+      var reportScroll = function (ev) {
+        try {
+          var y = 0;
+          var t = ev && ev.target;
+          if (!t || t === document || t === document.documentElement || t === document.body) {
+            var se = document.scrollingElement || document.documentElement;
+            y = (se && se.scrollTop) || window.pageYOffset || 0;
+          } else if (typeof t.scrollTop === 'number') {
+            y = t.scrollTop;
+          }
+          var b = window.AndroidBridge;
+          if (b && b.reportPageScroll) b.reportPageScroll(y > 0 ? 1 : 0);
+        } catch (e) {}
+      };
+      document.addEventListener('scroll', reportScroll, true);
     }
   } catch (e) {}
 })();

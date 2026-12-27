@@ -16,7 +16,8 @@ import java.lang.reflect.Proxy
  *     WebViewFactory asks for `android.webkit.IWebViewUpdateService`, the proxy
  *     returns another Proxy that swaps the `packageInfo` returned by
  *     `waitForAndGetProvider()` with the user's chosen PackageInfo.
- *  2. [hookPackageManager] is always installed. It replaces
+ *  2. [hookPackageManager] is installed when a custom provider is selected or
+ *     "Optimize WebView performance" is on. It replaces
  *     `ActivityThread.sPackageManager` with a Proxy (see [IPackageManagerProxy]).
  *  3. [hookInstallContentProviders] is optional. It installs a synthetic provider
  *     with authority `<webview-package>.DeveloperModeContentProvider`, which

@@ -8,6 +8,7 @@ import android.util.Log
 import android.webkit.WebView
 import android.widget.Toast
 import androidx.webkit.WebViewFeature
+import com.webmini.app.R
 import com.webmini.app.appPrefs
 
 /**
@@ -134,7 +135,11 @@ object WebViewUtil {
             } catch (t: Throwable) {
                 Log.e(TAG, "hookServiceManagerService failed; falling back to default", t)
                 customProvider = null
-                Toast.makeText(context, "Failed to switch WebView: ${t.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.webview_switch_failed, t.message ?: ""),
+                    Toast.LENGTH_LONG,
+                ).show()
             }
         }
         Log.i(TAG, "Selected WebView: ${currentProvider?.packageName ?: "?"}")

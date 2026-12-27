@@ -120,6 +120,7 @@ internal class LoadingScreen(private val activity: MainActivity) {
             override fun onAnimationEnd(animation: Animation) {
                 overlay.visibility = View.GONE
                 stopLogoAnimation()
+                activity.syncSwipeRefreshEnabled()
             }
 
             override fun onAnimationRepeat(animation: Animation) = Unit

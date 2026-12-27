@@ -141,16 +141,16 @@ class SettingsActivity : Activity() {
     ) {
         checkUpdateButton.isEnabled = true
         when {
-            errorMessage != null -> updateStatus.text = "Check failed: $errorMessage"
+            errorMessage != null -> updateStatus.text = getString(R.string.update_check_failed, errorMessage)
             !updateAvailable || releaseUrl == null ->
-                updateStatus.text = getString(R.string.update_up_to_date) + " (v$appVersion)"
+                updateStatus.text = getString(R.string.update_up_to_date_version, appVersion)
             else -> {
                 updateStatus.text = getString(R.string.update_available, latestVersion)
                 MaterialAlertDialogBuilder(this)
-                    .setTitle("Update available")
-                    .setMessage("Version $latestVersion is available. Open the download page in your browser?")
-                    .setPositiveButton("Open") { _, _ -> openInBrowser(releaseUrl) }
-                    .setNegativeButton("Cancel", null)
+                    .setTitle(R.string.update_available_title)
+                    .setMessage(getString(R.string.update_available_message, latestVersion))
+                    .setPositiveButton(R.string.action_open) { _, _ -> openInBrowser(releaseUrl) }
+                    .setNegativeButton(R.string.action_cancel, null)
                     .show()
             }
         }

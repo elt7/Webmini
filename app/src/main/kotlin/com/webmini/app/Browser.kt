@@ -10,6 +10,6 @@ internal fun Context.openInBrowser(url: String) {
     try {
         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (e: Exception) {
-        Toast.makeText(this, "No browser available", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.no_browser), Toast.LENGTH_SHORT).show()
     }
 }

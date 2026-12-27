@@ -63,6 +63,21 @@ internal class WebAppBridge(
         false
     }
 
+    /**
+     * Inner-page scroll for pull-to-refresh. [awayFromTop] is 1 when any
+     * scroller is not at the top, 0 otherwise. Main WebView only.
+     */
+    @JavascriptInterface
+    fun reportPageScroll(awayFromTop: Int) {
+        if (hostWebView !== activity.webViewOrNull) return
+        val scrolled = awayFromTop > 0
+        activity.runOnUiThread {
+            if (!hostAllowed()) return@runOnUiThread
+            activity.pageCanScrollUp = scrolled
+            activity.swipeRefreshOrNull?.pageCanScrollUp = scrolled
+        }
+    }
+
     /** Called by the page-ready watcher when the SPA has really rendered. */
     @JavascriptInterface
     fun pageReady() {

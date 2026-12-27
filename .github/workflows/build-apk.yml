@@ -10,9 +10,12 @@ on:
     branches: [ master, main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
-    name: Build debug & release APK
+    name: Test, build & release APK
     runs-on: ubuntu-latest
 
     env:
@@ -40,24 +43,64 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
-      - name: Decode signing keystore
+      - name: Read versionName
+        id: version
+        run: |
+          VERSION_NAME=$(grep -E 'versionName' app/build.gradle | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
+          echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "Resolved versionName=$VERSION_NAME"
+
+      - name: Prepare release signing
         env:
           WEBMINI_KEYSTORE_BASE64: ${{ secrets.WEBMINI_KEYSTORE_BASE64 }}
-        if: env.WEBMINI_KEYSTORE_BASE64 != ''
+          WEBMINI_KEYSTORE_PASSWORD: ${{ secrets.WEBMINI_KEYSTORE_PASSWORD }}
+          WEBMINI_KEY_ALIAS: ${{ secrets.WEBMINI_KEY_ALIAS }}
+          WEBMINI_KEY_PASSWORD: ${{ secrets.WEBMINI_KEY_PASSWORD }}
         run: |
-          mkdir -p $HOME/.keystore
-          echo "$WEBMINI_KEYSTORE_BASE64" | base64 -d > $HOME/.keystore/webmini-release.keystore
-          echo "WEBMINI_KEYSTORE=$HOME/.keystore/webmini-release.keystore" >> $GITHUB_ENV
-          echo "WEBMINI_KEYSTORE_PASSWORD=${{ secrets.WEBMINI_KEYSTORE_PASSWORD }}" >> $GITHUB_ENV
-          echo "WEBMINI_KEY_ALIAS=${{ secrets.WEBMINI_KEY_ALIAS }}" >> $GITHUB_ENV
-          echo "WEBMINI_KEY_PASSWORD=${{ secrets.WEBMINI_KEY_PASSWORD }}" >> $GITHUB_ENV
+          mkdir -p "$HOME/.keystore"
+          if [ -n "$WEBMINI_KEYSTORE_BASE64" ]; then
+            echo "$WEBMINI_KEYSTORE_BASE64" | base64 -d > "$HOME/.keystore/webmini-release.keystore"
+            echo "WEBMINI_KEYSTORE=$HOME/.keystore/webmini-release.keystore" >> "$GITHUB_ENV"
+            echo "WEBMINI_KEYSTORE_PASSWORD=$WEBMINI_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "WEBMINI_KEY_ALIAS=$WEBMINI_KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "WEBMINI_KEY_PASSWORD=$WEBMINI_KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "Using repository release keystore secrets."
+          else
+            echo "Release secrets are not set; generating an ephemeral PKCS12 keystore for this CI run."
+            EPHEMERAL_PASS=$(openssl rand -hex 16)
+            KEYSTORE_PATH="$HOME/.keystore/webmini-ci.p12"
+            keytool -genkeypair -noprompt \
+              -keystore "$KEYSTORE_PATH" \
+              -storetype PKCS12 \
+              -alias webmini \
+              -keyalg RSA -keysize 2048 -validity 30 \
+              -storepass "$EPHEMERAL_PASS" \
+              -keypass "$EPHEMERAL_PASS" \
+              -dname "CN=Webmini CI, OU=CI, O=Webmini, L=Unknown, ST=Unknown, C=US"
+            echo "WEBMINI_KEYSTORE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+            echo "WEBMINI_KEYSTORE_PASSWORD=$EPHEMERAL_PASS" >> "$GITHUB_ENV"
+            echo "WEBMINI_KEY_ALIAS=webmini" >> "$GITHUB_ENV"
+            echo "WEBMINI_KEY_PASSWORD=$EPHEMERAL_PASS" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Build release APK
-        if: env.WEBMINI_KEYSTORE != ''
         run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Verify release APK is signed
+        run: |
+          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -n1)
+          if [ -z "$APK" ]; then
+            echo "Release APK not found"
+            exit 1
+          fi
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$APK"
+          cp "$APK" "webmini-v${{ steps.version.outputs.name }}.apk"
 
       - name: List built APKs
         if: always()
@@ -74,10 +117,21 @@ jobs:
           retention-days: 30
 
       - name: Upload release APK artifact
-        if: env.WEBMINI_KEYSTORE != ''
         uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: |
+            app/build/outputs/apk/release/*.apk
+            webmini-v${{ steps.version.outputs.name }}.apk
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Create or update GitHub Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.name }}
+          name: Webmini v${{ steps.version.outputs.name }}
+          files: webmini-v${{ steps.version.outputs.name }}.apk
+          fail_on_unmatched_files: true
+          generate_release_notes: true

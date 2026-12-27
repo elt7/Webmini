@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Webmini</string>
+    <string name="settings_title">Configurações do Webmini</string>
+    <string name="ask_webmini">Perguntar ao Webmini</string>
+    <string name="send_to_webmini">Enviar para o Webmini</string>
+
+    <string name="settings_header">Configurações</string>
+    <string name="settings_google_signin_title">Login do Google</string>
+    <string name="settings_google_signin_body">Se o Google recusar o login na primeira tentativa, alterne algumas vezes entre o endereço completo do Gmail (exemplo@gmail.com) e só o nome de usuário (exemplo). O Google verifica se o endereço é uma conta Gmail real e, depois de algumas tentativas, costuma liberar o acesso.</string>
+    <string name="settings_section_webview">WebView</string>
+    <string name="settings_section_interface">Interface</string>
+    <string name="settings_section_updates">Atualizações</string>
+    <string name="settings_section_about">Sobre</string>
+    <string name="settings_version">Versão</string>
+    <string name="settings_package">Pacote</string>
+    <string name="settings_apply_restart">Aplicar e reiniciar o app</string>
+    <string name="content_description_info">informações</string>
+    <string name="content_description_loading">carregando</string>
+
+    <string name="assistant_section">Assistente</string>
+    <string name="assistant_title">Assistente digital</string>
+    <string name="assistant_summary">Abrir o Webmini pelo gesto ou botão do assistente</string>
+    <string name="assistant_button">Definir como assistente</string>
+    <string name="assistant_settings_unavailable">As configurações do assistente não estão disponíveis neste aparelho</string>
+
+    <string name="webview_manager">Gerenciador de WebView</string>
+    <string name="webview_manager_summary">Escolha qual implementação de WebView este app usa</string>
+    <string name="webview_empty">Nenhuma implementação de WebView compatível foi encontrada. Instale uma na aba Downloader.</string>
+    <string name="unsupported_message">A implementação atual de WebView não é compatível. Selecione ou instale outra.</string>
+    <string name="learn_more">Saiba mais</string>
+    <string name="refresh">Atualizar</string>
+    <string name="download">Baixar</string>
+    <string name="unsupported">Incompatível</string>
+    <string name="ok">OK</string>
+    <string name="webview_tab_installed">Instalados</string>
+    <string name="webview_tab_downloader">Downloader</string>
+    <string name="webview_source_system">Android System WebView</string>
+    <string name="webview_source_play">Google Play Store</string>
+    <string name="webview_source_thorium">Thorium WebView</string>
+    <string name="webview_source_mulch">Mulch WebView</string>
+    <string name="webview_optimize_title">Otimizar desempenho do WebView</string>
+    <string name="webview_optimize_summary">Força ignore-gpu-blocklist e WebViewSurfaceControl no WebView escolhido</string>
+    <string name="webview_switch_failed">Falha ao trocar o WebView: %1$s</string>
+
+    <string name="loading_progress_title">Mostrar progresso de carregamento</string>
+    <string name="loading_progress_summary">Exibe uma barra de progresso Material no topo da tela de carregamento enquanto a página abre</string>
+
+    <string name="text_size_title">Tamanho do texto</string>
+    <string name="text_size_summary">Ajusta o texto da página. Diminua se tudo parecer grande demais.</string>
+    <string name="text_size_value">%d%%</string>
+    <string name="webview_restart_required">É preciso reiniciar para aplicar o novo WebView</string>
+    <string name="webview_pick_another">Selecione outra implementação de WebView para interromper as falhas</string>
+
+    <string name="webview_info_title">Por que trocar o WebView?</string>
+    <string name="webview_info_body">Trocar a implementação do WebView pode corrigir recursos quebrados — como o botão de copiar e o acesso ao microfone — e melhorar bastante o desempenho do app.\n\nO Thorium WebView é altamente recomendado em aparelhos Huawei.</string>
+    <string name="understood">Entendi</string>
+
+    <string name="welcome_title">Bem-vindo ao Webmini</string>
+    <string name="welcome_body">Este app tem um menu oculto de Configurações, onde você pode trocar para um WebView mais rápido (o Thorium é o recomendado) e otimizar o desempenho.\n\nAbra quando quiser pela tela de informações do app no Android: toque no ícone de engrenagem ao lado de \"Webmini\".\n\nObservação: para baixar ou compartilhar uma imagem como arquivo, mantenha o toque nela e escolha \"Baixar/Compartilhar imagem\".</string>
+
+    <string name="image_actions_title">Imagem</string>
+    <string name="action_share_image">Compartilhar imagem</string>
+    <string name="action_share_image_summary">Enviar por outros apps</string>
+    <string name="action_download_image">Baixar imagem</string>
+    <string name="action_download_image_summary">Salvar na pasta Download</string>
+    <string name="action_share">Compartilhar</string>
+    <string name="image_loading_share">Carregando imagem para compartilhar…</string>
+    <string name="image_downloading">Baixando imagem…</string>
+
+    <string name="check_for_updates">Verificar atualizações</string>
+    <string name="check_for_updates_summary">Consultar no GitHub se há uma versão mais nova do app</string>
+    <string name="update_checking">Verificando atualizações…</string>
+    <string name="update_up_to_date">Você está na versão mais recente</string>
+    <string name="update_up_to_date_version">Você está na versão mais recente (v%1$s)</string>
+    <string name="update_available">Atualização disponível: v%1$s</string>
+    <string name="update_available_title">Atualização disponível</string>
+    <string name="update_available_message">A versão %1$s está disponível. Abrir a página de download no navegador?</string>
+    <string name="update_check_failed">Falha na verificação: %1$s</string>
+    <string name="update_no_releases">Nenhuma versão publicada foi encontrada</string>
+    <string name="action_open">Abrir</string>
+    <string name="action_cancel">Cancelar</string>
+
+    <string name="download_starting">Baixando…</string>
+    <string name="download_starting_named">Baixando %1$s…</string>
+    <string name="download_starting_colon">Baixando: %1$s</string>
+    <string name="download_saved">Salvo em Download/%1$s</string>
+    <string name="download_failed">Falha no download: %1$s</string>
+    <string name="download_failed_http">Falha no download: HTTP %1$d</string>
+    <string name="download_failed_html">Falha no download: o servidor devolveu uma página da web (o link pode ter expirado)</string>
+    <string name="download_incomplete">O download não foi concluído. Mantenha o toque na imagem para abrir o menu de compartilhar e baixar.</string>
+    <string name="download_cant_direct">Não foi possível baixar diretamente. Mantenha o toque na imagem para abrir o menu de compartilhar e baixar.</string>
+    <string name="download_cancelled_permission">Download cancelado — a permissão de armazenamento foi negada</string>
+
+    <string name="failed_with_reason">Falha: %1$s</string>
+    <string name="failed_page_not_ready">Falha: a página ainda não está pronta</string>
+    <string name="failed_http">Falha: HTTP %1$d</string>
+    <string name="failed_html">Falha: o servidor devolveu uma página da web</string>
+    <string name="share_failed">Falha ao compartilhar</string>
+    <string name="share_failed_reason">Falha ao compartilhar: %1$s</string>
+    <string name="share_chooser">Compartilhar</string>
+
+    <string name="print_no_service">Este aparelho não tem serviço de impressão</string>
+    <string name="print_cant_open">Não foi possível abrir a caixa de impressão: %1$s</string>
+
+    <string name="no_browser">Nenhum navegador disponível</string>
+    <string name="text_copied_paste">Texto copiado — cole no %1$s</string>
+    <string name="share_cannot_read">Não foi possível ler o arquivo compartilhado</string>
+    <string name="share_failed_process">Falha ao processar o arquivo: %1$s</string>
+    <string name="share_wait_attach">Aguarde — o arquivo será anexado automaticamente</string>
+    <string name="share_attach_failed">Não foi possível anexar automaticamente — toque em + e escolha Arquivos</string>
+    <string name="share_tap_attach">Toque em + e depois em Arquivos para anexar: %1$s</string>
+    <string name="share_open_failed">Não foi possível abrir o compartilhamento no %1$s</string>
+    <string name="select_file">Selecionar arquivo</string>
+
+    <string name="offline_title">Problema de conexão</string>
+    <string name="offline_message">Não foi possível carregar %1$s. Verifique sua conexão com a internet e tente de novo.</string>
+    <string name="retry">Tentar de novo</string>
+    <string name="close_app">Fechar o app</string>
+
+    <string name="pull_to_refresh">Atualizar página</string>
+</resources>
