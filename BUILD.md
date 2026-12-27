@@ -9,11 +9,12 @@ This repository has been set up so the APK is built automatically on GitHub's se
 It:
 1. Spins up an `ubuntu-latest` runner.
 2. Installs JDK 17 (Temurin) and the Android SDK (platform 34 + build-tools 34.0.0); the build itself uses Gradle 8.5 via the wrapper (AGP 8.2.2).
-3. Runs `./gradlew assembleDebug` and `./gradlew assembleRelease` (the release build is skipped when no signing keystore secret is configured, e.g. on forks).
-4. Decodes the signing keystore from the `WEBMINI_KEYSTORE_BASE64` GitHub Secret (plus the corresponding password / alias secrets).
+3. Runs `./gradlew testDebugUnitTest`, `assembleDebug` and `assembleRelease`.
+4. If the `WEBMINI_KEYSTORE_BASE64` GitHub Secret is set, decodes that keystore (plus the password / alias secrets). Otherwise CI generates an ephemeral PKCS12 keystore so the release APK is always signed and installable.
 5. Uploads the artifacts you can download from the run page:
    - `app-debug-apk` — `app-debug.apk` (signed with the debug key, ready to install)
-   - `app-release-apk` — `app-release.apk` (signed with the private release keystore, when configured)
+   - `app-release-apk` — signed release APK, also copied as `webmini-v<versionName>.apk`
+6. On a push to `main`, creates or updates the GitHub Release tagged `v<versionName>` and attaches `webmini-v<versionName>.apk`.
 
 ## How to use it
 

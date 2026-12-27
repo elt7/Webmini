@@ -187,6 +187,7 @@ internal class WebClients(private val activity: MainActivity) {
             CookieManager.getInstance().flush()
             injectAllOverrides(view)
             activity.share.kickPendingSharePipelines()
+            if (view === activity.webViewOrNull) activity.onPullRefreshPageFinished()
             if (activity.initialLoadComplete) return
             // Fallback only. The primary signal is the DOM-ready watcher
             // (WebAppBridge.pageReady). This timer keeps the overlay from
@@ -215,11 +216,12 @@ internal class WebClients(private val activity: MainActivity) {
             loadingScreen.overlay.visibility = android.view.View.GONE
             // The overlay is hidden, so its infinite animators would only tick under the dialog.
             loadingScreen.stopLogoAnimation()
+            activity.syncSwipeRefreshEnabled()
             offlineDialog = MaterialAlertDialogBuilder(activity)
-                .setTitle("Connection problem")
-                .setMessage("Couldn't load ${SiteConfig.HOME_HOST}. Check your internet connection and try again.")
+                .setTitle(R.string.offline_title)
+                .setMessage(activity.getString(R.string.offline_message, SiteConfig.HOME_HOST))
                 .setCancelable(false)
-                .setPositiveButton("Retry") { _, _ ->
+                .setPositiveButton(R.string.retry) { _, _ ->
                     offlineDialog = null
                     activity.initialLoadComplete = false
                     // The overlay was hidden while the dialog was up: restart
@@ -227,9 +229,10 @@ internal class WebClients(private val activity: MainActivity) {
                     loadingScreen.overlay.visibility = android.view.View.VISIBLE
                     loadingScreen.startLogoAnimation()
                     loadingScreen.syncProgressBar()
+                    activity.syncSwipeRefreshEnabled()
                     activity.webView.loadSiteUrl(SiteConfig.HOME_URL)
                 }
-                .setNegativeButton("Close app") { _, _ ->
+                .setNegativeButton(R.string.close_app) { _, _ ->
                     offlineDialog = null
                     activity.finishAffinity()
                 }

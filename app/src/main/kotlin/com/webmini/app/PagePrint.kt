@@ -42,7 +42,7 @@ internal class PagePrint(private val activity: MainActivity) {
         try {
             val manager = activity.getSystemService(Context.PRINT_SERVICE) as? PrintManager
             if (manager == null) {
-                toast("This device has no print service")
+                toast(activity.getString(R.string.print_no_service))
                 return
             }
             val jobName = FileNames.sanitize(
@@ -52,7 +52,7 @@ internal class PagePrint(private val activity: MainActivity) {
             manager.print(jobName, webView.createPrintDocumentAdapter(jobName), PrintAttributes.Builder().build())
         } catch (e: Exception) {
             Log.e(TAG, "print failed", e)
-            toast("Can't open the print dialog: ${e.message}")
+            toast(activity.getString(R.string.print_cant_open, e.message ?: ""))
         }
     }
 
@@ -94,7 +94,7 @@ internal class PagePrint(private val activity: MainActivity) {
             view.loadDataWithBaseURL(base, html, "text/html", "UTF-8", null)
         } catch (e: Exception) {
             Log.e(TAG, "print html failed", e)
-            toast("Can't open the print dialog: ${e.message}")
+            toast(activity.getString(R.string.print_cant_open, e.message ?: ""))
             releaseOffscreen()
         }
     }
@@ -104,7 +104,7 @@ internal class PagePrint(private val activity: MainActivity) {
             if (offscreen !== view) return // replaced or released while loading
             val manager = activity.getSystemService(Context.PRINT_SERVICE) as? PrintManager
             if (manager == null) {
-                toast("This device has no print service")
+                toast(activity.getString(R.string.print_no_service))
                 releaseOffscreen()
                 return
             }
@@ -135,7 +135,7 @@ internal class PagePrint(private val activity: MainActivity) {
             }, PrintAttributes.Builder().build())
         } catch (e: Exception) {
             Log.e(TAG, "print job failed", e)
-            toast("Can't open the print dialog: ${e.message}")
+            toast(activity.getString(R.string.print_cant_open, e.message ?: ""))
             releaseOffscreen()
         }
     }

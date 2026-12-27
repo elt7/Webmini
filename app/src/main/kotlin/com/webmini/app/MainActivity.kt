@@ -17,6 +17,8 @@ import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.widget.Toast
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -38,6 +40,18 @@ class MainActivity : Activity() {
 
     internal lateinit var rootLayout: ViewGroup
         private set
+
+    internal lateinit var swipeRefresh: WebViewSwipeRefreshLayout
+        private set
+
+    internal val swipeRefreshOrNull: WebViewSwipeRefreshLayout?
+        get() = if (::swipeRefresh.isInitialized) swipeRefresh else null
+
+    /** Last inner-page scroll reported by the injected script (Gemini chat scroller). */
+    @Volatile
+    internal var pageCanScrollUp: Boolean = false
+
+    private var backInvokedCallback: OnBackInvokedCallback? = null
 
     internal lateinit var loadingScreen: LoadingScreen
         private set
@@ -84,8 +98,11 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
 
         webView = findViewById(R.id.activity_main_webview)
-        rootLayout = webView.parent as ViewGroup
+        swipeRefresh = findViewById(R.id.activity_main_swipe_refresh)
+        rootLayout = findViewById(R.id.activity_main_root)
         loadingScreen = LoadingScreen(this)
+        setupSwipeRefresh()
+        registerPredictiveBack()
         // Bar visibility follows the Settings toggle; re-synced whenever the loading screen appears.
         loadingScreen.syncProgressBar()
 
@@ -292,7 +309,7 @@ class MainActivity : Activity() {
     internal fun recreateMainWebView() {
         val dead = webView
         try {
-            rootLayout.removeView(dead)
+            swipeRefresh.removeView(dead)
             // destroy() is deferred: this runs inside onRenderProcessGone of the
             // dead WebView, and destroying it from within that callback crashes
             // some Chromium builds (Android 15).
@@ -312,7 +329,8 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
             )
         }
-        rootLayout.addView(webView, 0)
+        swipeRefresh.addView(webView, 0)
+        swipeRefresh.webView = webView
         setupMainWebView()
     }
 
@@ -339,7 +357,7 @@ class MainActivity : Activity() {
             setSupportMultipleWindows(true)
             javaScriptCanOpenWindowsAutomatically = true
 
-            userAgentString = SiteConfig.USER_AGENT
+            userAgentString = UserAgentProvider.forWebView(this@MainActivity)
 
             // Page text size from Settings (percent). Re-read in onResume.
             textZoom = textZoomPercent
@@ -389,6 +407,7 @@ class MainActivity : Activity() {
             Log.e(TAG, "window setBackgroundDrawable threw", t)
         }
         if (::rootLayout.isInitialized) rootLayout.setBackgroundColor(color)
+        if (::swipeRefresh.isInitialized) swipeRefresh.setBackgroundColor(color)
     }
 
     /**
@@ -499,13 +518,43 @@ class MainActivity : Activity() {
         webViewOrNull?.let(::applyWebViewBackground)
     }
 
-    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
-    override fun onBackPressed() {
+    /**
+     * Predictive back on API 33+: close a popup first, then walk WebView
+     * history, then leave the app. [onBackPressed] stays as the fallback on
+     * older platforms (and if the callback could not be registered).
+     */
+    private fun registerPredictiveBack() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val callback = OnBackInvokedCallback { handleBack() }
+        try {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                callback,
+            )
+            backInvokedCallback = callback
+        } catch (t: Throwable) {
+            Log.e(TAG, "OnBackInvokedCallback registration failed", t)
+        }
+    }
+
+    private fun handleBack() {
         when {
             popups.closeTop() -> Unit
             webViewOrNull?.canGoBack() == true -> webView.goBack()
-            else -> super.onBackPressed()
+            else -> {
+                if (backInvokedCallback != null) {
+                    finish()
+                } else {
+                    @Suppress("DEPRECATION")
+                    super.onBackPressed()
+                }
+            }
         }
+    }
+
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+    override fun onBackPressed() {
+        handleBack()
     }
 
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
@@ -534,7 +583,7 @@ class MainActivity : Activity() {
         if (::webView.isInitialized) {
             // Documented teardown order: detach, remove child views, destroy.
             try {
-                rootLayout.removeView(webView)
+                swipeRefresh.removeView(webView)
                 webView.removeAllViews()
                 webView.destroy()
             } catch (e: Exception) {
@@ -543,7 +592,51 @@ class MainActivity : Activity() {
         }
         fileChooser.release()
         share.clearPending()
+        unregisterPredictiveBack()
         super.onDestroy()
+    }
+
+    private fun unregisterPredictiveBack() {
+        val callback = backInvokedCallback ?: return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        try {
+            onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback)
+        } catch (t: Throwable) {
+            Log.e(TAG, "OnBackInvokedCallback unregister failed", t)
+        }
+        backInvokedCallback = null
+    }
+
+    private fun setupSwipeRefresh() {
+        swipeRefresh.webView = webView
+        swipeRefresh.setOnRefreshListener {
+            val view = webViewOrNull
+            if (view == null) {
+                swipeRefresh.isRefreshing = false
+                return@setOnRefreshListener
+            }
+            pageCanScrollUp = false
+            swipeRefresh.pageCanScrollUp = false
+            view.reload()
+        }
+        syncSwipeRefreshEnabled()
+    }
+
+    /** Pull-to-refresh stays off while a popup or the loading overlay is showing. */
+    internal fun syncSwipeRefreshEnabled() {
+        if (!::swipeRefresh.isInitialized) return
+        val overlayVisible = ::loadingScreen.isInitialized &&
+            loadingScreen.overlay.visibility == View.VISIBLE
+        val blocked = popups.hasVisiblePopup() || overlayVisible
+        swipeRefresh.blocked = blocked
+        swipeRefresh.pageCanScrollUp = pageCanScrollUp
+        swipeRefresh.isEnabled = !blocked
+        if (blocked) swipeRefresh.isRefreshing = false
+    }
+
+    internal fun onPullRefreshPageFinished() {
+        if (::swipeRefresh.isInitialized) swipeRefresh.isRefreshing = false
+        syncSwipeRefreshEnabled()
     }
 
     private companion object {

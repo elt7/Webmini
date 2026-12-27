@@ -155,7 +155,7 @@ class ShareHandler(private val activity: MainActivity) {
             try {
                 val copy = copyToCache(fileUri, mime)
                 if (copy == null) {
-                    activity.runOnUiThread { activity.longToast("Cannot read the shared file") }
+                    activity.runOnUiThread { activity.longToast(activity.getString(R.string.share_cannot_read)) }
                     return@thread
                 }
                 val sharedUri = FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", copy)
@@ -173,7 +173,7 @@ class ShareHandler(private val activity: MainActivity) {
                 activity.runOnUiThread { onSharedFileReady(sharedUri, copy.name, resolvedMime, b64) }
             } catch (e: Exception) {
                 Log.e(TAG, "handleSharedFile failed", e)
-                activity.runOnUiThread { activity.longToast("Failed to process file: ${e.message}") }
+                activity.runOnUiThread { activity.longToast(activity.getString(R.string.share_failed_process, e.message ?: "")) }
             }
         }
     }
@@ -187,7 +187,7 @@ class ShareHandler(private val activity: MainActivity) {
             pendingFileName = name
             pendingFileMime = mime ?: "application/octet-stream"
             // Tapping "+" now would cancel the automatic injection.
-            activity.longToast("Please wait — the file will attach automatically")
+            activity.longToast(activity.getString(R.string.share_wait_attach))
             if (activity.initialLoadComplete && activity.webViewOrNull != null) {
                 waitForComposerReady(25_000, ::runFileDropSequence)
             } else {
@@ -195,13 +195,13 @@ class ShareHandler(private val activity: MainActivity) {
             }
             activity.webViewOrNull?.postDelayed({
                 if (pendingShareFileUri != null && !activity.isFinishing) {
-                    activity.longToast("Couldn't attach automatically — tap + and choose Files")
+                    activity.longToast(activity.getString(R.string.share_attach_failed))
                 }
             }, 25_000)
         } else {
             // Manual attach, as in the original Webmini: the file waits for the "+" flow.
             // Gemini's page has no file input to fill (see SHARE_AUTO_ATTACH in SiteConfig).
-            activity.longToast("Tap + then Files to attach: $name")
+            activity.longToast(activity.getString(R.string.share_tap_attach, name))
         }
     }
 
@@ -393,7 +393,7 @@ class ShareHandler(private val activity: MainActivity) {
             // Attached. Clear the manual-fallback Uri so it cannot hijack a later chooser.
             pendingShareFileUri = null
         } else if (pendingShareFileUri != null) {
-            activity.longToast("Couldn't attach automatically — tap + and choose Files")
+            activity.longToast(activity.getString(R.string.share_attach_failed))
         }
     }
 

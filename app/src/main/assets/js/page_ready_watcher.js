@@ -8,10 +8,28 @@
     window._webminiReadyWatch = true;
     var sent = false,
       started = Date.now(),
-      composerSince = 0;
+      composerSince = 0,
+      iv = 0,
+      mo = null,
+      timeoutId = 0;
+    function stopWatching() {
+      try {
+        if (iv) clearInterval(iv);
+      } catch (e) {}
+      iv = 0;
+      try {
+        if (timeoutId) clearTimeout(timeoutId);
+      } catch (e) {}
+      timeoutId = 0;
+      try {
+        if (mo) mo.disconnect();
+      } catch (e) {}
+      mo = null;
+    }
     function fire() {
       if (sent) return;
       sent = true;
+      stopWatching();
       try {
         if (window.AndroidBridge && window.AndroidBridge.pageReady) window.AndroidBridge.pageReady();
       } catch (e) {}
@@ -56,8 +74,23 @@
       } catch (e) {}
       return false;
     }
-    var iv = setInterval(function () {
-      if (tick()) clearInterval(iv);
+    iv = setInterval(function () {
+      if (tick()) stopWatching();
     }, 100);
+    timeoutId = setTimeout(function () {
+      fire();
+    }, 8000);
+    try {
+      mo = new MutationObserver(function () {
+        tick();
+      });
+      /* childList only: enough to notice the composer appearing, without
+       * paying for attribute/characterData traffic during later streaming. */
+      mo.observe(document.documentElement || document, {
+        childList: true,
+        subtree: true,
+      });
+    } catch (e) {}
+    tick();
   } catch (e) {}
 })();

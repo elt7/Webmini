@@ -25,16 +25,15 @@ object SiteConfig {
     const val IMAGE_FILE_PREFIX = "gemini_image_"
 
     /** GitHub repository whose releases the Settings update check reads. */
-    const val RELEASES_REPO = "MrHuaweiFan/Webmini"
-    const val UPDATER_USER_AGENT = "Webmini-Android-Updater/2.0"
+    const val RELEASES_REPO = "elt7/Webmini"
+    const val UPDATER_USER_AGENT = "Webmini-Android-Updater/2.1.0"
 
     /**
-     * Desktop-class Chrome token on a Pixel 8. The default WebView user agent
-     * contains "wv", which makes Google treat the app as an embedded browser.
+     * Fallback Chrome-like UA used when the device WebView cannot report its
+     * own. Runtime loads use [UserAgentProvider], which strips the `; wv` and
+     * `Version/<n>` tokens from the real default UA.
      */
-    const val USER_AGENT =
-        "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
-            "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+    const val USER_AGENT = UserAgentSanitizer.FALLBACK
 
     /**
      * Sent with every top-level load. An empty X-Requested-With stops the

@@ -106,6 +106,9 @@ internal class PopupManager(private val activity: MainActivity) {
         return true
     }
 
+    /** True while a popup WebView is attached and covering the main page. */
+    fun hasVisiblePopup(): Boolean = views.any { it.parent != null }
+
     fun pauseAll() {
         for (popup in views.toList()) {
             try {
@@ -228,6 +231,7 @@ internal class PopupManager(private val activity: MainActivity) {
         if (popup !in views) return
         try {
             activity.rootLayout.addView(popup)
+            activity.syncSwipeRefreshEnabled()
         } catch (t: Throwable) {
             Log.e(TAG, "attachOnce failed", t)
         }
@@ -305,6 +309,7 @@ internal class PopupManager(private val activity: MainActivity) {
         try {
             activity.rootLayout.removeView(popup)
             views.remove(popup)
+            activity.syncSwipeRefreshEnabled()
             if (immediate) {
                 popup.destroy()
             } else {

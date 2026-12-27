@@ -82,9 +82,7 @@ class WebViewManagerDialog @JvmOverloads constructor(
         }
 
         setTitle(R.string.webview_manager)
-        // A literal English string: Material's default android.R.string.ok is
-        // auto-translated by the framework (e.g. "Aceptar"), and this app is English-only.
-        setPositiveButton("OK", null)
+        setPositiveButton(R.string.ok, null)
         // The listener is a placeholder. show() attaches the real one afterwards so
         // that tapping "Learn more" does not auto-dismiss this dialog.
         setNeutralButton(R.string.learn_more, null)
@@ -131,14 +129,14 @@ class WebViewManagerDialog @JvmOverloads constructor(
     private fun buildSources(): List<WebViewSource> = listOf(
         WebViewSource(
             WebViewImplementation.GOOGLE,
-            "Android System WebView",
-            "Google Play Store",
+            activity.getString(R.string.webview_source_system),
+            activity.getString(R.string.webview_source_play),
             openOnClick("https://play.google.com/store/apps/details?id=com.google.android.webview"),
             supported = true
         ),
         WebViewSource(
             WebViewImplementation.THORIUM,
-            "Thorium WebView",
+            activity.getString(R.string.webview_source_thorium),
             "github.com/Alex313031/Thorium-Android",
             openOnClick("https://github.com/Alex313031/Thorium-Android"),
             // Thorium cannot replace the AOSP "com.android.webview" default.
@@ -146,7 +144,7 @@ class WebViewManagerDialog @JvmOverloads constructor(
         ),
         WebViewSource(
             WebViewImplementation.MULCH,
-            "Mulch WebView",
+            activity.getString(R.string.webview_source_mulch),
             "gitlab.com/divested-mobile/mulch",
             openOnClick("https://gitlab.com/divested-mobile/mulch"),
             supported = true

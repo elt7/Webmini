@@ -98,7 +98,7 @@ internal class FileChooser(private val activity: MainActivity) {
         }
         val cameraIntent = if (includeCamera) createCameraIntent() else null
 
-        val chooser = Intent.createChooser(contentIntent, "Select file")
+        val chooser = Intent.createChooser(contentIntent, activity.getString(R.string.select_file))
         if (cameraIntent != null) {
             chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(cameraIntent))
         }

@@ -19,8 +19,8 @@ android {
         applicationId "com.webmini.app"
         minSdk 21
         targetSdk 34
-        versionCode 26
-        versionName "2.0"
+        versionCode 27
+        versionName "2.1.0"
         // AGP 8+ disables BuildConfig generation by default. We need it for
         // BuildConfig.APPLICATION_ID in Hooker.kt and BuildConfig.EXPERIMENTAL in
         // the app code.
@@ -77,6 +77,10 @@ android {
         includeInApk = false
         includeInBundle = false
     }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
 }
 
 dependencies {
@@ -101,4 +105,8 @@ dependencies {
     // androidx.webkit: gives us WebViewFeature.isFeatureSupported() which we
     // use to detect whether the current WebView is new enough.
     implementation 'androidx.webkit:webkit:1.10.0'
+    // Pull-to-refresh around the main WebView.
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+
+    testImplementation 'junit:junit:4.13.2'
 }

@@ -58,12 +58,12 @@ internal class ImageActions(private val activity: MainActivity) {
 
         view.findViewById<View>(R.id.action_share)?.setOnClickListener {
             dialog.dismiss()
-            toast("Loading image to share...")
+            toast(activity.getString(R.string.image_loading_share))
             shareImage(imageUrl)
         }
         view.findViewById<View>(R.id.action_download)?.setOnClickListener {
             dialog.dismiss()
-            toast("Downloading image...")
+            toast(activity.getString(R.string.image_downloading))
             downloadImage(imageUrl)
         }
         dialog.show()
@@ -118,7 +118,7 @@ internal class ImageActions(private val activity: MainActivity) {
                 activity.runOnUiThread { shareFile(file, mime) }
             } catch (e: Exception) {
                 Log.e(TAG, "inline image share failed", e)
-                toast("Failed: ${e.message}", long = true)
+                toast(activity.getString(R.string.failed_with_reason, e.message ?: ""), long = true)
             }
         }
     }
@@ -134,7 +134,7 @@ internal class ImageActions(private val activity: MainActivity) {
     private fun shareBlobImage(blobUrl: String) {
         val webView = activity.webViewOrNull
         if (webView == null) {
-            toast("Failed: page not ready", long = true)
+            toast(activity.getString(R.string.failed_page_not_ready), long = true)
             return
         }
         webView.evaluateJavascript(blobShareScript(blobUrl), null)
@@ -184,10 +184,10 @@ internal class ImageActions(private val activity: MainActivity) {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            activity.startActivity(Intent.createChooser(send, "Share"))
+            activity.startActivity(Intent.createChooser(send, activity.getString(R.string.share_chooser)))
         } catch (e: Exception) {
             Log.e(TAG, "shareFile failed", e)
-            toast("Share failed: ${e.message}", long = true)
+            toast(activity.getString(R.string.share_failed_reason, e.message ?: ""), long = true)
         }
     }
 
@@ -215,7 +215,7 @@ internal class ImageActions(private val activity: MainActivity) {
                 val disposition = "attachment; filename=\"${SiteConfig.IMAGE_FILE_PREFIX}${System.currentTimeMillis()}\""
                 activity.downloads.downloadBlobUrl(webView, trimmed, disposition, null, announceStart = false)
             } else {
-                toast("Failed: page not ready", long = true)
+                toast(activity.getString(R.string.failed_page_not_ready), long = true)
             }
             return
         }
@@ -233,7 +233,7 @@ internal class ImageActions(private val activity: MainActivity) {
                 target.stream.use { input.copyTo(it) }
             }
             folder.scanLegacy(legacyFile, mime)
-            toast("Saved to Download/$fileName", long = true)
+            toast(activity.getString(R.string.download_saved, fileName), long = true)
         }
     }
 
@@ -254,7 +254,7 @@ internal class ImageActions(private val activity: MainActivity) {
         val cookies = CookieManager.getInstance().getCookie(url)
         val userAgent = activity.webViewOrNull?.settings?.userAgentString
             ?.takeIf { it.isNotEmpty() }
-            ?: SiteConfig.USER_AGENT
+            ?: UserAgentProvider.forWebView(activity)
 
         thread(name = threadName) {
             var connection: HttpURLConnection? = null
@@ -262,7 +262,7 @@ internal class ImageActions(private val activity: MainActivity) {
                 connection = openConnection(url, cookies, userAgent)
                 val code = connection.responseCode
                 if (code !in 200..399) {
-                    toast("Failed: HTTP $code", long = true)
+                    toast(activity.getString(R.string.failed_http, code), long = true)
                     return@thread
                 }
                 val declared = connection.contentType
@@ -270,14 +270,14 @@ internal class ImageActions(private val activity: MainActivity) {
                 // A web page in place of an image is an expired link or a login redirect.
                 if (declared != null && declared.startsWith("text/html")) {
                     Log.e(TAG, "Image request got an HTML interstitial: $url")
-                    toast("Failed: the server returned a web page", long = true)
+                    toast(activity.getString(R.string.failed_html), long = true)
                     return@thread
                 }
                 val mime = declared?.takeIf { it.startsWith("image/") } ?: DEFAULT_MIME
                 onImage(connection, mime)
             } catch (e: Exception) {
                 Log.e(TAG, "image request failed", e)
-                toast("Failed: ${e.message}", long = true)
+                toast(activity.getString(R.string.failed_with_reason, e.message ?: ""), long = true)
             } finally {
                 connection?.disconnect()
             }

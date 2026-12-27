@@ -5,6 +5,7 @@ import android.util.Log
 import com.webmini.app.webview.CrashTracker
 import com.webmini.app.webview.Hooker
 import com.webmini.app.webview.WebViewUtil
+import com.webmini.app.webview.WebViewWarmup
 
 /**
  * Application subclass.
@@ -17,11 +18,15 @@ import com.webmini.app.webview.WebViewUtil
  * Boot order:
  *  1. [WebViewUtil.init] captures the default provider, reads the user's choice
  *     and installs the ServiceManager hook if a custom provider is selected.
- *  2. [Hooker.hookPackageManager] is always installed.
+ *  2. [Hooker.hookPackageManager] runs only when a custom provider is selected
+ *     or "Optimize WebView performance" is on. The default system WebView with
+ *     the optimize switch off skips the reflection hook.
  *  3. [Hooker.hookInstallContentProviders] runs only when "Optimize WebView
  *     performance" is on, so the chosen WebView gets GPU blocklist bypass and
  *     SurfaceControl.
- *  4. [CrashTracker.init] bumps the crash counter. It is reset after the first
+ *  4. [WebViewWarmup.start] kicks Safe Browsing and a non-blocking provider
+ *     init so the first Activity does not pay that cost on its first frame.
+ *  5. [CrashTracker.init] bumps the crash counter. It is reset after the first
  *     successful page load.
  *
  * The hooks log and swallow their own failures, so no extra try/catch is needed
@@ -36,11 +41,20 @@ class App : Application() {
         runCatching { WebViewUtil.init(applicationContext) }
             .onFailure { Log.e(TAG, "WebViewUtil.init failed", it) }
 
-        Hooker.hookPackageManager(applicationContext)
+        val optimize = appPrefs.getBoolean(PREF_WEBVIEW_OPTIMIZE, false)
+        val customProvider = WebViewUtil.customProvider != null
+        // Default system WebView + optimize off: skip the PackageManager
+        // reflection hook. A custom provider or the performance hook still
+        // needs it (low-latency audio lie, DeveloperModeState).
+        if (customProvider || optimize) {
+            Hooker.hookPackageManager(applicationContext)
+        }
 
-        if (appPrefs.getBoolean(PREF_WEBVIEW_OPTIMIZE, false)) {
+        if (optimize) {
             Hooker.hookInstallContentProviders(applicationContext)
         }
+
+        WebViewWarmup.start(applicationContext)
 
         CrashTracker.init(applicationContext)
     }

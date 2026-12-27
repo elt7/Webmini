@@ -40,7 +40,7 @@
 
             <TextView
                 android:textSize="10sp"
-                android:text="Send via other apps"
+                android:text="@string/action_share_image_summary"
                 android:scrollbars="none"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
@@ -50,7 +50,7 @@
             android:id="@+id/action_share"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Share"
+            android:text="@string/action_share"
             style="@style/Widget.Material3.Button.OutlinedButton" />
     </LinearLayout>
 
@@ -83,7 +83,7 @@
 
             <TextView
                 android:textSize="10sp"
-                android:text="Save to Download folder"
+                android:text="@string/action_download_image_summary"
                 android:scrollbars="none"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
