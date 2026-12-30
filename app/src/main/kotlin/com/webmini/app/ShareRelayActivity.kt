@@ -73,7 +73,7 @@ class ShareRelayActivity : Activity() {
                 startActivity(forward)
             }
         } catch (t: Throwable) {
-            Log.e(TAG, "share relay forward failed", t)
+            Log.e(TAG, "share relay forward failed")
             reportForwardFailure()
         }
         finish()

@@ -117,7 +117,7 @@ internal class ImageActions(private val activity: MainActivity) {
                 }
                 activity.runOnUiThread { shareFile(file, mime) }
             } catch (e: Exception) {
-                Log.e(TAG, "inline image share failed", e)
+                Log.e(TAG, "inline image share failed")
                 toast(activity.getString(R.string.failed_with_reason, e.message ?: ""), long = true)
             }
         }
@@ -186,7 +186,7 @@ internal class ImageActions(private val activity: MainActivity) {
             }
             activity.startActivity(Intent.createChooser(send, activity.getString(R.string.share_chooser)))
         } catch (e: Exception) {
-            Log.e(TAG, "shareFile failed", e)
+            Log.e(TAG, "shareFile failed")
             toast(activity.getString(R.string.share_failed_reason, e.message ?: ""), long = true)
         }
     }
@@ -269,14 +269,14 @@ internal class ImageActions(private val activity: MainActivity) {
                     ?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT)
                 // A web page in place of an image is an expired link or a login redirect.
                 if (declared != null && declared.startsWith("text/html")) {
-                    Log.e(TAG, "Image request got an HTML interstitial: $url")
+                    Log.e(TAG, "Image request got an HTML interstitial")
                     toast(activity.getString(R.string.failed_html), long = true)
                     return@thread
                 }
                 val mime = declared?.takeIf { it.startsWith("image/") } ?: DEFAULT_MIME
                 onImage(connection, mime)
             } catch (e: Exception) {
-                Log.e(TAG, "image request failed", e)
+                Log.e(TAG, "image request failed")
                 toast(activity.getString(R.string.failed_with_reason, e.message ?: ""), long = true)
             } finally {
                 connection?.disconnect()

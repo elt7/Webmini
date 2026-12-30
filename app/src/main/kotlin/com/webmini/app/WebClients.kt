@@ -59,7 +59,7 @@ internal class WebClients(private val activity: MainActivity) {
             // The site's console can contain chat fragments, so release builds
             // must not mirror it into logcat.
             if (BuildConfig.EXPERIMENTAL) {
-                Log.d(TAG, "${cm.message()} -- line ${cm.lineNumber()} of ${cm.sourceId()}")
+                Log.d(TAG, "WebView console: ${cm.messageLevel()}")
             }
             return true
         }

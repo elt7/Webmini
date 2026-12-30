@@ -48,10 +48,10 @@ internal class PagePrint(private val activity: MainActivity) {
             val jobName = FileNames.sanitize(
                 webView.title?.trim().orEmpty().ifEmpty { activity.getString(R.string.app_name) },
             )
-            Log.i(TAG, "print requested: $jobName")
+            Log.i(TAG, "print requested")
             manager.print(jobName, webView.createPrintDocumentAdapter(jobName), PrintAttributes.Builder().build())
         } catch (e: Exception) {
-            Log.e(TAG, "print failed", e)
+            Log.e(TAG, "print failed")
             toast(activity.getString(R.string.print_cant_open, e.message ?: ""))
         }
     }
@@ -68,7 +68,7 @@ internal class PagePrint(private val activity: MainActivity) {
                 source.title?.trim().orEmpty().ifEmpty { activity.getString(R.string.app_name) },
             )
             val base = source.url?.takeIf { it.startsWith("https://") } ?: "https://${SiteConfig.HOME_HOST}/"
-            Log.i(TAG, "print html requested: $jobName (${html.length} chars)")
+            Log.i(TAG, "print html requested")
             releaseOffscreen()
             val view = WebView(activity)
             offscreen = view
@@ -93,7 +93,7 @@ internal class PagePrint(private val activity: MainActivity) {
             mainHandler.postDelayed(start, OFFSCREEN_LOAD_TIMEOUT_MS)
             view.loadDataWithBaseURL(base, html, "text/html", "UTF-8", null)
         } catch (e: Exception) {
-            Log.e(TAG, "print html failed", e)
+            Log.e(TAG, "print html failed")
             toast(activity.getString(R.string.print_cant_open, e.message ?: ""))
             releaseOffscreen()
         }
@@ -134,7 +134,7 @@ internal class PagePrint(private val activity: MainActivity) {
                 }
             }, PrintAttributes.Builder().build())
         } catch (e: Exception) {
-            Log.e(TAG, "print job failed", e)
+            Log.e(TAG, "print job failed")
             toast(activity.getString(R.string.print_cant_open, e.message ?: ""))
             releaseOffscreen()
         }
@@ -148,7 +148,7 @@ internal class PagePrint(private val activity: MainActivity) {
             try {
                 view.destroy()
             } catch (t: Throwable) {
-                Log.e(TAG, "off-screen print view destroy failed", t)
+                Log.e(TAG, "off-screen print view destroy failed")
             }
         }
     }
