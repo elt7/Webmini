@@ -205,7 +205,7 @@ internal class PopupManager(private val activity: MainActivity) {
 
             override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
                 if (BuildConfig.EXPERIMENTAL) {
-                    Log.d(TAG, "[popup] ${consoleMessage?.message()}")
+                    Log.d(TAG, "[popup] console: ${consoleMessage?.messageLevel()}")
                 }
                 return true
             }
@@ -233,7 +233,7 @@ internal class PopupManager(private val activity: MainActivity) {
             activity.rootLayout.addView(popup)
             activity.syncSwipeRefreshEnabled()
         } catch (t: Throwable) {
-            Log.e(TAG, "attachOnce failed", t)
+            Log.e(TAG, "attachOnce failed")
         }
     }
 
@@ -269,7 +269,7 @@ internal class PopupManager(private val activity: MainActivity) {
             CookieManager.getInstance().flush()
             activity.webViewOrNull?.loadSiteUrl(SiteConfig.HOME_URL)
         } catch (t: Throwable) {
-            Log.e(TAG, "reloadMainAfterLogin failed", t)
+            Log.e(TAG, "reloadMainAfterLogin failed")
         }
     }
 
@@ -286,7 +286,7 @@ internal class PopupManager(private val activity: MainActivity) {
             if (scheme != "http" && scheme != "https") return
             val host = uri.host
             if (host != null && !NavigationPolicy.isAllowedHost(host)) {
-                Log.w(TAG, "popup reached non-allowlisted origin; bridge trust revoked: $url")
+                Log.w(TAG, "popup reached non-allowlisted origin; bridge trust revoked")
                 bridge.revokeTrust()
             }
         } catch (_: Throwable) {
@@ -317,12 +317,12 @@ internal class PopupManager(private val activity: MainActivity) {
                     try {
                         popup.destroy()
                     } catch (t: Throwable) {
-                        Log.e(TAG, "deferred popup destroy failed", t)
+                        Log.e(TAG, "deferred popup destroy failed")
                     }
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error removing popup", e)
+            Log.e(TAG, "Error removing popup")
         }
     }
 

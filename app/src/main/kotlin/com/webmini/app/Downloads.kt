@@ -97,7 +97,7 @@ internal class Downloads(private val activity: MainActivity) {
     ) {
         if (url.isNullOrEmpty()) return
         // A data: URL is the whole payload, so only its start goes to the log.
-        Log.i(TAG, "Download requested: ${url.take(LOG_URL_CHARS)} (mime: $mimeType)")
+        Log.i(TAG, "Download requested")
         when {
             url.startsWith("data:") -> {
                 handleBlobDownload(FileNames.fromDownload(url, contentDisposition, mimeType), url)
@@ -230,10 +230,10 @@ internal class Downloads(private val activity: MainActivity) {
 
         // The anchor-click hook and the download listener can deliver the same blob.
         if (isRecentDuplicate(dataUrl.length)) {
-            Log.i(TAG, "blob duplicate skipped: $name")
+            Log.i(TAG, "blob duplicate skipped")
             return
         }
-        Log.i(TAG, "blob download reached: $name")
+        Log.i(TAG, "blob download reached")
         lastBridgeSaveAt = SystemClock.elapsedRealtime()
 
         val mime = FileNames.mimeOfDataUrl(dataUrl)
@@ -261,7 +261,7 @@ internal class Downloads(private val activity: MainActivity) {
                 folder.scanLegacy(target.legacyFile, mime)
                 toast(activity.getString(R.string.download_saved, fileName), long = true)
             } catch (e: Exception) {
-                Log.e(TAG, "saving blob failed", e)
+                Log.e(TAG, "saving blob failed")
                 toast(activity.getString(R.string.download_failed, e.message ?: ""), long = true)
             }
         }
@@ -339,23 +339,23 @@ internal class Downloads(private val activity: MainActivity) {
             if (mime.startsWith("text/html", ignoreCase = true) &&
                 !name.endsWith(".html", ignoreCase = true) && !name.endsWith(".htm", ignoreCase = true)
             ) {
-                Log.e(TAG, "Download got HTML interstitial for $name")
+                Log.e(TAG, "Download got HTML interstitial")
                 toast(activity.getString(R.string.download_failed_html), long = true)
                 return
             }
 
             val displayName = withMimeExtension(name, mime)
             var legacyFile: File? = null
-            val total = connection.inputStream.use { input ->
+            connection.inputStream.use { input ->
                 val target = folder.open(displayName, knownMime(mime))
                 legacyFile = target.legacyFile
                 target.stream.use { input.copyTo(it) }
             }
-            Log.i(TAG, "Downloaded $total bytes ($displayName)")
+            Log.i(TAG, "Download completed")
             folder.scanLegacy(legacyFile, mime)
             toast(activity.getString(R.string.download_saved, displayName), long = true)
         } catch (e: Exception) {
-            Log.e(TAG, "Download failed", e)
+            Log.e(TAG, "Download failed")
             toast(activity.getString(R.string.download_failed, e.message ?: ""), long = true)
         } finally {
             connection?.disconnect()
@@ -413,7 +413,6 @@ internal class Downloads(private val activity: MainActivity) {
         const val FALLBACK_SUPPRESS_MS = 8_000L
         const val CONNECT_TIMEOUT_MS = 15_000
         const val READ_TIMEOUT_MS = 60_000
-        const val LOG_URL_CHARS = 100
 
         /** ".html" is 5 characters including the dot. */
         const val MAX_EXTENSION_WITH_DOT = 5

@@ -86,7 +86,7 @@ class ShareHandler(private val activity: MainActivity) {
         // A launcher tap (ACTION_MAIN) is not a share. Arming the focus-guard bypass for it
         // would let the keyboard open by itself in an existing chat.
         if (action != Intent.ACTION_SEND && action != Intent.ACTION_PROCESS_TEXT) return
-        Log.i(TAG, "handleShareIntent: action=$action, type=${intent.type}")
+        Log.i(TAG, "Share received")
         markShareActive()
 
         var text: String? = null
@@ -121,10 +121,6 @@ class ShareHandler(private val activity: MainActivity) {
      * back while it finishes, which closes the keyboard.
      */
     private fun handleSharedText(text: String) {
-        // Shared content is only logged in experimental builds (privacy).
-        if (BuildConfig.EXPERIMENTAL) {
-            Log.i(TAG, "handleSharedText: ${text.take(LOG_PREVIEW_CHARS)}${if (text.length > LOG_PREVIEW_CHARS) "..." else ""}")
-        }
         activity.copyShareToClipboard(text)
         val webView = activity.webViewOrNull
         if (webView == null || activity.isFinishing) return
@@ -150,7 +146,7 @@ class ShareHandler(private val activity: MainActivity) {
      * user attaches through "+" and the chooser hands the file over.
      */
     private fun handleSharedFile(fileUri: Uri, mime: String?) {
-        Log.i(TAG, "handleSharedFile: $fileUri ($mime)")
+        Log.i(TAG, "Shared file received")
         thread(name = "share-file-copy") {
             try {
                 val copy = copyToCache(fileUri, mime)
@@ -172,7 +168,7 @@ class ShareHandler(private val activity: MainActivity) {
                 }
                 activity.runOnUiThread { onSharedFileReady(sharedUri, copy.name, resolvedMime, b64) }
             } catch (e: Exception) {
-                Log.e(TAG, "handleSharedFile failed", e)
+                Log.e(TAG, "handleSharedFile failed")
                 activity.runOnUiThread { activity.longToast(activity.getString(R.string.share_failed_process, e.message ?: "")) }
             }
         }
@@ -387,8 +383,8 @@ class ShareHandler(private val activity: MainActivity) {
     """.trimIndent()
 
     /** Bridge callback: the page accepted or rejected the injected file. */
-    fun handleFileDropResult(ok: Boolean, detail: String?) {
-        Log.i(TAG, "drop result: ${if (ok) "ok" else "failed"} $detail")
+    fun handleFileDropResult(ok: Boolean) {
+        Log.i(TAG, if (ok) "drop accepted" else "drop failed")
         if (ok) {
             // Attached. Clear the manual-fallback Uri so it cannot hijack a later chooser.
             pendingShareFileUri = null
@@ -434,13 +430,12 @@ class ShareHandler(private val activity: MainActivity) {
             activity.getSystemService(InputMethodManager::class.java)
                 ?.showSoftInput(webView, InputMethodManager.SHOW_IMPLICIT)
         } catch (t: Throwable) {
-            Log.e(TAG, "showKeyboardForComposer failed", t)
+            Log.e(TAG, "showKeyboardForComposer failed")
         }
     }
 
     companion object {
         private const val TAG = SiteConfig.LOG_TAG
-        private const val LOG_PREVIEW_CHARS = 80
         private const val MAX_INJECT_BYTES = 50L * 1024 * 1024
         private const val FILE_CHUNK_CHARS = 524_288
         private const val COMPOSER_POLL_MS = 700L

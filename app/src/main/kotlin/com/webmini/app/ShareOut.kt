@@ -26,7 +26,7 @@ internal fun Activity.shareText(text: String?, url: String?) {
         }
         startActivity(Intent.createChooser(send, getString(R.string.share_chooser)))
     } catch (e: Exception) {
-        Log.e(TAG, "shareText failed", e)
+        Log.e(TAG, "shareText failed")
         Toast.makeText(this, getString(R.string.share_failed), Toast.LENGTH_SHORT).show()
     }
 }
@@ -36,7 +36,7 @@ internal fun Activity.shareText(text: String?, url: String?) {
  * FileProvider. The decoding runs on a background thread.
  */
 internal fun Activity.shareFile(title: String?, dataUrl: String?, fileName: String?, mime: String?) {
-    Log.i(TAG, "shareFile reached: $fileName")
+    Log.i(TAG, "Sharing file")
     if (dataUrl == null || !dataUrl.startsWith("data:")) return
     val comma = dataUrl.indexOf(',')
     if (comma < 0) return
@@ -62,12 +62,12 @@ internal fun Activity.shareFile(title: String?, dataUrl: String?, fileName: Stri
                     }
                     startActivity(Intent.createChooser(send, getString(R.string.share_chooser)))
                 } catch (e: Exception) {
-                    Log.e(TAG, "shareFile intent failed", e)
+                    Log.e(TAG, "shareFile intent failed")
                     longToast(getString(R.string.share_failed_reason, e.message ?: ""))
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "shareFile failed", e)
+            Log.e(TAG, "shareFile failed")
             runOnUiThread { longToast(getString(R.string.share_failed_reason, e.message ?: "")) }
         }
     }.start()

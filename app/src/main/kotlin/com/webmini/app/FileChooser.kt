@@ -75,7 +75,7 @@ internal class FileChooser(private val activity: MainActivity) {
             return true
         }
 
-        Log.i(TAG, "onShowFileChooser: returning pending shared file $file")
+        Log.i(TAG, "Returning pending shared file")
         finish(arrayOf(file))
         share.pendingShareFileUri = null
         // A quirk of chatgpt.com, the framework's original site: it commits a pending attachment while the composer is focused
@@ -106,7 +106,7 @@ internal class FileChooser(private val activity: MainActivity) {
             @Suppress("DEPRECATION")
             activity.startActivityForResult(chooser, RequestCodes.FILE_CHOOSER)
         } catch (e: Exception) {
-            Log.e(TAG, "File chooser failed", e)
+            Log.e(TAG, "File chooser failed")
             finish(null)
         }
     }
@@ -123,7 +123,7 @@ internal class FileChooser(private val activity: MainActivity) {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         }
     } catch (e: Exception) {
-        Log.e(TAG, "Camera setup failed", e)
+        Log.e(TAG, "Camera setup failed")
         forgetCameraFile(delete = false)
         null
     }
@@ -145,7 +145,6 @@ internal class FileChooser(private val activity: MainActivity) {
             data?.data != null -> arrayOf(data.data!!)
             // No data means the camera app wrote into our output file.
             else -> pendingCameraUri?.takeIf { pendingCameraFile?.length().let { size -> size != null && size > 0 } }
-                ?.also { Log.i(TAG, "Camera capture result: $it") }
                 ?.let { arrayOf(it) }
         }
         forgetCameraFile(delete = false)

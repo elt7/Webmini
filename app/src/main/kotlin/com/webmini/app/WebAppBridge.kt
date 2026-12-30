@@ -42,7 +42,7 @@ internal class WebAppBridge(
     /** Called from the popup's onPageStarted once its top frame is on a foreign origin. */
     fun revokeTrust() {
         trustRevoked = true
-        debugLog("bridge trust revoked for ${hostWebView.url}")
+        debugLog("bridge trust revoked")
     }
 
     private fun hostAllowed(): Boolean = try {
@@ -55,7 +55,7 @@ internal class WebAppBridge(
             isAllowedPageUrl(url) -> true
             hostWebView !== activity.webViewOrNull && isBlankShellUrl(url) -> true
             else -> {
-                debugLog("bridge blocked: $url")
+                debugLog("bridge blocked")
                 false
             }
         }
@@ -105,7 +105,7 @@ internal class WebAppBridge(
     /** navigator.share({ files }): shares one file, given as a data URL. */
     @JavascriptInterface
     fun shareFile(title: String?, dataUrl: String?, fileName: String?, mime: String?) {
-        debugLog("shareFile invoked: $fileName")
+        debugLog("shareFile invoked")
         activity.runOnUiThread { activity.shareFile(title, dataUrl, fileName, mime) }
     }
 
@@ -167,13 +167,13 @@ internal class WebAppBridge(
     fun onFileDropResult(ok: Boolean, detail: String?) {
         // Gated so an unserved frame cannot confirm or cancel the user's pending share.
         // The gate reads WebView state, so it runs on the UI thread, not the JavaBridge thread.
-        activity.runOnUiThread { if (hostAllowed()) activity.share.handleFileDropResult(ok, detail) }
+        activity.runOnUiThread { if (hostAllowed()) activity.share.handleFileDropResult(ok) }
     }
 
     /** Page-side diagnostics. Logcat only, in experimental builds. Never a toast. */
     @JavascriptInterface
     fun debugLog(msg: String?) {
-        if (BuildConfig.EXPERIMENTAL) Log.d(TAG, "bridge: $msg")
+        if (BuildConfig.EXPERIMENTAL) Log.d(TAG, "bridge event")
     }
 
     companion object {
