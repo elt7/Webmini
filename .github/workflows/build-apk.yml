@@ -114,7 +114,7 @@ jobs:
       - name: Verify release APK identity and signature
         id: verify
         env:
-          EXPECTED_SIGNER_SHA256: '${{ vars.WEBMINI_EXPECTED_SIGNER_SHA256 }}'
+          EXPECTED_SIGNER_SHA256: '6ce957aa63b3c5db99e884000ed6e0bc0335d0ce4de22fcb59ea9c83dbe6bfe8'
         run: |
           set -euo pipefail
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
